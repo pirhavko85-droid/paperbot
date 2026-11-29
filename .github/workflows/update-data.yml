@@ -87,4 +87,5 @@ jobs:
             }
             throw new Error('Pages build timed out');
       - name: Report failed update or blocked trading
-        run: node -e "const h=require('./data/update-health.json');console.log(h.status+': '+h.reason);if(h.status!=='ok')process.exitCode=1"
+        run: |
+          node -e "const h=require('./data/update-health.json');console.log(h.status+': '+h.reason);if(h.status!=='ok')process.exitCode=1"
