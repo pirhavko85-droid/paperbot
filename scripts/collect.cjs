@@ -1,7 +1,8 @@
 const fs=require('node:fs');
+const {requestJson}=require('./moex-http.cjs');
 const {tickers,version}=require('../config.js');
 const origin='https://iss.moex.com/iss/';
-async function request(url){let error;for(let attempt=0;attempt<3;attempt++){try{const r=await fetch(url,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){error=e;await new Promise(r=>setTimeout(r,1000*(attempt+1)))}}throw error}
+async function request(url){let error;for(let attempt=0;attempt<3;attempt++){try{return await requestJson(url)}catch(e){error=e;await new Promise(r=>setTimeout(r,1000*(attempt+1)))}}throw error}
 const rows=b=>{if(!b?.columns||!Array.isArray(b.data))throw Error('Некорректная таблица MOEX');return b.data.map(r=>Object.fromEntries(b.columns.map((c,i)=>[c,r[i]])))};
 async function main(){
 const result={schema:1,version,generatedAt:new Date().toISOString(),responses:{},series:{},errors:[]};
