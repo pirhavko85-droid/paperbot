@@ -1,0 +1,1 @@
+{"schema":1,"checkedAt":"2026-11-29T19:10:57.737Z","lastDataSuccessAt":"2026-11-29T19:10:57.737Z","status":"trading_blocked","reason":"Операторская пауза. Для продолжения нужна команда resume в GitHub Actions.","stages":{"quotes":"success","dividends":"success","paper":"failure","dips":"success"},"runUrl":"https://github.com/pirhavko85-droid/paperbot/actions/runs/46299252033"}
