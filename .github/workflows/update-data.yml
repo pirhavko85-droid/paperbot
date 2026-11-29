@@ -2,6 +2,7 @@ name: Refresh MOEX and publish Pages
 on:
   schedule:
     - cron: '30 21 * * *'
+    - cron: '17 3 * * *' # Recovery attempt; duplicate sessions never repeat trades
   workflow_dispatch:
     inputs:
       command:
@@ -29,27 +30,44 @@ jobs:
       - name: Verify application
         run: node --test tests/*.test.cjs
       - name: Collect MOEX snapshot
+        id: quotes
+        continue-on-error: true
         run: node scripts/collect.cjs
       - name: Collect dividend history
+        id: dividends
+        continue-on-error: true
+        if: steps.quotes.outcome == 'success'
         run: node scripts/dividends.cjs
       - name: Collect MCFTR for recovery signals
+        if: steps.quotes.outcome == 'success'
         continue-on-error: true
         run: node scripts/index-recovery.cjs
       - name: Advance virtual portfolios
         id: paper
+        if: steps.quotes.outcome == 'success' && steps.dividends.outcome == 'success'
         continue-on-error: true
         env:
           PAPER_COMMAND: ${{ inputs.command || 'run' }}
         run: node scripts/paper.cjs
       - name: Advance separate dip portfolios
+        id: dips
+        continue-on-error: true
+        if: steps.quotes.outcome == 'success' && steps.dividends.outcome == 'success'
         env:
           PAPER_COMMAND: ${{ inputs.command || 'run' }}
         run: node scripts/slot-dips.cjs
+      - name: Record update health
+        env:
+          QUOTES_OUTCOME: ${{ steps.quotes.outcome }}
+          DIVIDENDS_OUTCOME: ${{ steps.dividends.outcome }}
+          PAPER_OUTCOME: ${{ steps.paper.outcome }}
+          DIPS_OUTCOME: ${{ steps.dips.outcome }}
+        run: node scripts/update-health.cjs
       - name: Save snapshot
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/dip-books.json data/latest.json data/dividends.json data/paper-state.json data/shadow-state.json data/archive/
+          git add data/update-health.json data/dip-books.json data/latest.json data/dividends.json data/paper-state.json data/shadow-state.json data/archive/
           if ! git diff --cached --quiet; then
             git commit -m 'data: refresh quotes, dividends and virtual portfolios [skip ci]'
             git push
@@ -68,8 +86,5 @@ jobs:
               if (build.data.status === 'errored') throw new Error(build.data.error?.message || 'Pages build failed');
             }
             throw new Error('Pages build timed out');
-      - name: Report blocked virtual trading
-        if: steps.paper.outcome == 'failure'
-        run: |
-          echo 'Virtual trading blocked. See data/paper-state.json health. Public state has been updated.'
-          exit 1
+      - name: Report failed update or blocked trading
+        run: node -e "const h=require('./data/update-health.json');console.log(h.status+': '+h.reason);if(h.status!=='ok')process.exitCode=1"

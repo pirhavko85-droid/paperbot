@@ -13,6 +13,8 @@ async function main(){
  }));console.log('Dividends: '+Math.min(offset+4,tickers.length)+'/'+tickers.length);await new Promise(r=>setTimeout(r,200))}
  const checks=[{ticker:'SBER',recordDate:'2025-07-18',amount:34.84,source:'https://www.e-disclosure.ru/portal/event.aspx?EventId=7TGhw7-A9qkK5ErPvhXMizQ-B-B'},{ticker:'MOEX',year:'2025',amount:26.11,source:'https://www.moex.com/a2656'}];
  for(const check of checks){const found=result.events.filter(e=>e.ticker===check.ticker&&(check.recordDate?e.recordDate===check.recordDate:e.recordDate.startsWith(check.year)));const sum=found.reduce((a,e)=>a+e.amount,0);result.checks.push({...check,passed:Math.abs(sum-check.amount)<.001});if(Math.abs(sum-check.amount)>=.001)throw Error('Не пройдена сверка с эмитентом: '+check.ticker)}
+ const required=require('../paper-config.json').tickers;
+ if(required.some(t=>result.coverage[t]?.status!=='available'))throw Error('Неполный охват дивидендов торговой подборки — предыдущий снимок сохранён');
  if(!result.events.length)throw Error('История дивидендов пуста');
  result.events.sort((a,b)=>a.ticker.localeCompare(b.ticker)||a.recordDate.localeCompare(b.recordDate));
  fs.writeFileSync('data/dividends.json.tmp',JSON.stringify(result));fs.renameSync('data/dividends.json.tmp','data/dividends.json');console.log('Dividend events: '+result.events.length+'; errors: '+result.errors.length);
