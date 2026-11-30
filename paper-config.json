@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "enabled": true,
+  "autoRecoverDataGaps": true,
   "mode": "paper-only",
   "futureBroker": "БКС",
   "experimentId": "experiment-2-20261107",

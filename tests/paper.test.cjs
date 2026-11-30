@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {advance}=require('../paper-engine.cjs');const {parse,addDays}=require('../dividends-core.js');const {simulate}=require('../simulation.js');
-const config={...require('../paper-config.json'),tickers:['AAA','BBB'],starts:[50000],maxPositions:1};
+const config={...require('../paper-config.json'),tickers:['AAA','BBB'],starts:[50000],maxPositions:1,autoRecoverDataGaps:false};
 const day=n=>addDays('2026-08-01',n-1),now=n=>new Date(addDays(day(n),1)+'T01:00:00Z');
 function snapshot(n){return {series:Object.fromEntries(config.tickers.map(t=>[t,Array.from({length:n},(_,i)=>({date:day(i+1),close:100+i}))])),responses:{board:{securities:{columns:['SECID','SECTYPE','LOTSIZE'],data:config.tickers.map(t=>[t,'1',10])}}}}}
 const dividends=n=>({generatedAt:now(n).toISOString(),coverage:{AAA:{status:'available'},BBB:{status:'available'}},events:[]});
@@ -39,3 +39,46 @@ test('removed tickers cancel pending orders even on an already processed session
 });
 test('a held removed ticker blocks instead of becoming a different share class',()=>{const prev=advance(init(),snapshot(62),dividends(62),config,now(62));const result=advance(prev,snapshot(62),dividends(62),{...config,tickers:['BBB']},now(62));assert.equal(result.health.status,'blocked');assert.deepEqual(result.portfolios,prev.portfolios)});
 test('position limit and insufficient lot budget have distinct recorded reasons',()=>{const full=advance(init(),snapshot(62),dividends(62),config,now(62));assert.equal(full.portfolios[0].ledger.find(e=>e.type==='SKIP'&&e.ticker==='BBB').code,'POSITION_LIMIT');const tiny=advance(init(),snapshot(62),dividends(62),{...config,positionWeight:.00001},now(62));assert.ok(tiny.portfolios[0].ledger.filter(e=>e.type==='SKIP').every(e=>e.code==='LOT_BUDGET'));assert.equal(tiny.portfolios[0].cash,50000)});
+
+const recoveryConfig={...config,autoRecoverDataGaps:true};
+function freshSnapshot(n){return {...snapshot(n),generatedAt:now(n).toISOString()}}
+function bought(){return advance(init(),snapshot(62),dividends(62),config,now(62))}
+test('data gap recovers without executions, resets or duplicate recovery events',()=>{
+ const prev=bought(),before=structuredClone(prev),p=prev.portfolios[0];p.riskAnchor=51000;
+ const next=advance(prev,freshSnapshot(65),dividends(65),recoveryConfig,now(65)),b=next.portfolios[0];
+ assert.equal(next.health.status,'ok');assert.equal(next.lastSession,day(65));assert.deepEqual(b.positions,p.positions);assert.equal(b.cash,p.cash);assert.equal(b.riskAnchor,51000);assert.ok(b.peak>=p.peak);
+ assert.deepEqual(b.ledger.filter(e=>['BUY','SELL'].includes(e.type)),p.ledger.filter(e=>['BUY','SELL'].includes(e.type)));
+ assert.equal(b.ledger.filter(e=>e.type==='DATA_RECOVERY').length,1);assert.ok(b.pending.every(e=>e.signalDate===day(65)));assert.equal(b.holdings[day(63)].AAA,p.positions.AAA);
+ assert.deepEqual(advance(next,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).portfolios,next.portfolios);
+ assert.deepEqual(prev.portfolios[0].positions,before.portfolios[0].positions);
+});
+test('known technical pause recovers but manual and unclassified pauses do not',()=>{
+ const technical=advance(bought(),snapshot(65),dividends(65),config,now(65));assert.equal(technical.pauseCause,'data_gap');
+ assert.equal(advance(technical,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).status,'active');
+ const manual=advance(bought(),snapshot(65),dividends(65),recoveryConfig,now(65),'pause');
+ assert.equal(advance(manual,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).status,'paused');
+ delete manual.pauseCause;assert.equal(advance(manual,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).status,'paused');
+});
+test('recovery detects interim price jumps even if the latest daily change is small',()=>{
+ const snap=freshSnapshot(65);snap.series.AAA[62].close=40;
+ const prev=bought(),next=advance(prev,snap,dividends(65),recoveryConfig,now(65));
+ assert.equal(next.health.status,'blocked');assert.match(next.health.reason,/корпоративное/);assert.deepEqual(next.portfolios,prev.portfolios);
+});
+test('recovery retains risk stops and refuses stale data or uncertain holdings',()=>{
+ const prev=bought();prev.portfolios[0].riskOff=true;
+ assert.equal(advance(prev,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).pauseCause,'risk_during_gap');
+ const stale={...freshSnapshot(65),generatedAt:now(61).toISOString()};assert.equal(advance(bought(),stale,dividends(65),recoveryConfig,now(65)).health.status,'blocked');
+ const uncertain=bought();delete uncertain.portfolios[0].holdings[day(62)];assert.equal(advance(uncertain,freshSnapshot(65),dividends(65),recoveryConfig,now(65)).health.status,'blocked');
+});
+test('recovery preserves dividend rights from unchanged holdings during the outage',()=>{
+ const prev=bought(),event={id:'gap-dividend',ticker:'AAA',lastBuyDate:day(63),recordDate:day(64),amount:10};
+ const div={...dividends(65),events:[event]};const next=advance(prev,freshSnapshot(65),div,recoveryConfig,now(65));
+ assert.equal(next.health.status,'ok');assert.equal(next.portfolios[0].entitlements[event.id].qty,prev.portfolios[0].positions.AAA);
+ assert.equal(next.portfolios[0].cash,prev.portfolios[0].cash);assert.deepEqual(advance(next,freshSnapshot(65),div,recoveryConfig,now(65)).portfolios,next.portfolios);
+});
+test('risk breach inside the gap cannot be hidden by a subsequent recovery',()=>{
+ const prev=bought();prev.portfolios[0].cash=1000;prev.portfolios[0].peak=1000+prev.portfolios[0].positions.AAA*161;
+ const snap=freshSnapshot(65);snap.series.AAA[62].close=125;
+ const next=advance(prev,snap,dividends(65),recoveryConfig,now(65));assert.equal(next.pauseCause,'risk_during_gap');assert.deepEqual(next.portfolios,prev.portfolios);
+});
+
