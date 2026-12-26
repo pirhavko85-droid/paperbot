@@ -83,7 +83,7 @@ jobs:
               const build = await github.request('GET /repos/{owner}/{repo}/pages/builds/latest', context.repo);
               core.info('Pages: ' + build.data.status);
               if (build.data.status === 'built' && build.data.commit === expected) return;
-              if (build.data.status === 'errored') throw new Error(build.data.error?.message || 'Pages build failed');
+              if (build.data.commit === expected && build.data.status === 'errored' && attempt >= 20) throw new Error(build.data.error?.message || 'Pages build failed');
             }
             throw new Error('Pages build timed out');
       - name: Report failed update or blocked trading

@@ -8,7 +8,11 @@ async function main(){
  for(let start=0;start<(total??1);){
   const url=new URL('https://iss.moex.com/iss/history/engines/stock/markets/index/boards/RTSI/securities/MCFTR.json');
   url.search=new URLSearchParams({from,till,start,'iss.meta':'off','history.columns':'TRADEDATE,SECID,CLOSE'});
-  const json=await requestJson(url);
+  let json;
+  for(const timeout of [30000,45000,90000]){
+   try{json=await requestJson(url,timeout);break}
+   catch(error){if(timeout===90000)throw error;console.warn('MCFTR retry',error.message)}
+  }
   const rows=json.history.data;
   total=json['history.cursor'].data[0][1];
   if(!rows.length||!Number.isInteger(total))throw Error('Incomplete MCFTR');
