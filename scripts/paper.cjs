@@ -14,13 +14,13 @@ function main(){
  state.archive='data/archive/experiment-1.json';
  const shadowFile='data/shadow-state.json',stored=read(shadowFile,true),shadows=migrate?{}:(stored?.experiments||{});
  const results={};
- for(const model of ['sma','trend','dip','hold','reentry']){
-  const settings={...config,model,maxPositions:['reentry','hold'].includes(model)?config.maxPositions:8,maxDrawdown:model==='hold'?1:config.maxDrawdown};
+ for(const model of ['sma','trend','dip','hold','reentry','selective','baseline']){
+  const settings={...config,model:model==='baseline'?'balanced':model,maxPositions:['reentry','hold','baseline'].includes(model)?config.maxPositions:8,maxDrawdown:model==='hold'?1:config.maxDrawdown};
   if(model==='reentry')snapshot.indexCloses=read('data/mcftr.json',true)?.closes;
   const seed=model==='reentry'&&!migrate?old:null;
   results[model]=advance(shadows[model]||seed,snapshot,dividends,settings,now,command,createStrategy(snapshot,dividends,settings,now));
  }
- state.comparison=Object.entries(results).map(([model,s])=>({model,status:s.health.status,reason:s.health.reason,lastSession:s.lastSession,portfolios:s.portfolios.map(p=>({start:p.start,value:p.equity.at(-1)?.value??p.start,cash:p.cash,drawdown:p.equity.at(-1)?.drawdown??0,trades:p.ledger.filter(e=>['BUY','SELL'].includes(e.type)).length}))}));
+ state.comparison=Object.entries(results).map(([model,s])=>({model,firstSession:s.portfolios[0].equity[0]?.date,status:s.health.status,reason:s.health.reason,lastSession:s.lastSession,portfolios:s.portfolios.map(p=>({start:p.start,value:p.equity.at(-1)?.value??p.start,cash:p.cash,drawdown:p.equity.at(-1)?.drawdown??0,trades:p.ledger.filter(e=>['BUY','SELL'].includes(e.type)).length}))}));
  if(migrate&&old){
   const archive={archivedAt:now.toISOString(),reason:'Новый эксперимент по поручению владельца; прежние убытки и сделки сохранены',state:old,sources:{snapshotSha256:crypto.createHash('sha256').update(fs.readFileSync('data/latest.json')).digest('hex'),dividendsSha256:crypto.createHash('sha256').update(fs.readFileSync('data/dividends.json')).digest('hex')}};
   const archiveFile=state.archive;
