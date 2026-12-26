@@ -21,13 +21,15 @@ function createStrategy(snapshot,dividends,config,now=new Date()){
  const cutoff=new Date(+now+3*3600000).toISOString().slice(0,10);
  const stats=Object.fromEntries(config.tickers.map(t=>[t,features((snapshot.series[t]||[]).filter(c=>c.date<cutoff),dividends.events.filter(e=>e.ticker===t))]));
  const mode=config.model==='reentry'?'balanced':config.model||'trend';
+ const facts=mode==='v4'?Object.fromEntries(config.tickers.map(t=>[t,require('./v4.cjs').assess(t,snapshot.series[t].filter(c=>c.date<cutoff),dividends.events.filter(e=>e.ticker===t),stats[t])])):{};
  const breadth=Object.values(stats).filter(f=>f&&f.last>f.sma60).length/config.tickers.length;
  return {
-  breadth,
+  breadth,facts,
   managedRisk:true,
   canReenter:config.model==='reentry'?(date,exit)=>recoverySignal(snapshot.indexCloses,date,exit):null,
   signal({ticker,held,p}){
    if(p.riskOff)return false;
+   if(mode==='v4')return !!facts[ticker]?.[held?'hold':'enter'];
    const f=stats[ticker];if(!f)return held;
    if(mode==='hold'||mode==='balanced')return !p.riskOff;
    if(mode==='selective'){
@@ -39,9 +41,9 @@ function createStrategy(snapshot,dividends,config,now=new Date()){
    const trend=f.last>f.sma200&&f.sma20>f.sma60&&f.momentum>0;
    return mode==='sma'?f.sma20>f.sma60:mode==='dip'?trend&&f.last<f.sma20&&f.last>f.previous:trend;
   },
-  score:t=>['hold','balanced'].includes(mode)?0:stats[t]?.score??0,
+  score:t=>mode==='v4'?(facts[t]?.score??0):['hold','balanced'].includes(mode)?0:stats[t]?.score??0,
   metadata:t=>({stopDistance:stats[t]?.stop??.12}),
-  reason:side=>mode==='selective'?(side==='buy'?'Отскок в тренде, минимум половина списка выше SMA60':'Выход по SMA60, смене тренда или риску'):['hold','balanced'].includes(mode)?side==='buy'?'V2: равный бюджет отраслей; доля компании с учётом лота':'V2: выход по риску портфеля':side==='buy'?(mode==='dip'?'V2: восстановление после отката в тренде':mode==='sma'?'V2: SMA20 выше SMA60; размер ограничен риском':'V2: подтверждённый тренд; приоритет по силе относительно волатильности'):'V2: выход по тренду, защитному уровню или риску портфеля',
+  reason:side=>mode==='v4'?(side==='buy'?'V4: прибыль, оценка и рост выше SMA60':'V4: ухудшение оценки, устаревшие данные, тренд или риск'):mode==='selective'?(side==='buy'?'Отскок в тренде, минимум половина списка выше SMA60':'Выход по SMA60, смене тренда или риску'):['hold','balanced'].includes(mode)?side==='buy'?'V2: равный бюджет отраслей; доля компании с учётом лота':'V2: выход по риску портфеля':side==='buy'?(mode==='dip'?'V2: восстановление после отката в тренде':mode==='sma'?'V2: SMA20 выше SMA60; размер ограничен риском':'V2: подтверждённый тренд; приоритет по силе относительно волатильности'):'V2: выход по тренду, защитному уровню или риску портфеля',
   budget({p,order,prices,equity}){
    const f=stats[order.ticker];if(!f)return 0;
    const sector=sectors[order.ticker];

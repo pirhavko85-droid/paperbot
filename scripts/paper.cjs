@@ -14,8 +14,8 @@ function main(){
  state.archive='data/archive/experiment-1.json';
  const shadowFile='data/shadow-state.json',stored=read(shadowFile,true),shadows=migrate?{}:(stored?.experiments||{});
  const results={};
- for(const model of ['sma','trend','dip','hold','reentry','selective','baseline']){
-  const settings={...config,model:model==='baseline'?'balanced':model,maxPositions:['reentry','hold','baseline'].includes(model)?config.maxPositions:8,maxDrawdown:model==='hold'?1:config.maxDrawdown};
+ for(const model of ['sma','trend','dip','hold','reentry','selective','baseline','v4','control4']){
+  const settings={...config,model:model==='baseline'?'balanced':model==='control4'?'selective':model,maxPositions:['reentry','hold','baseline'].includes(model)?config.maxPositions:8,maxDrawdown:model==='hold'?1:config.maxDrawdown};
   if(model==='reentry')snapshot.indexCloses=read('data/mcftr.json',true)?.closes;
   const seed=model==='reentry'&&!migrate?old:null;
   results[model]=advance(shadows[model]||seed,snapshot,dividends,settings,now,command,createStrategy(snapshot,dividends,settings,now));

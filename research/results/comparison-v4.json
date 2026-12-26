@@ -1,0 +1,644 @@
+{
+  "generatedAt": "2026-12-26T03:32:17.282Z",
+  "sources": {
+    "snapshotAt": "2026-12-26T03:12:17.196Z",
+    "dividendsAt": "2026-12-26T03:12:28.170Z"
+  },
+  "hashes": {
+    "data/latest.json": "fb313906dddbe15ca1a09f559b913f834d87450c11630423597b9c556795d577",
+    "data/dividends.json": "fad0143f38abe45f4c6b4d0f9834dcf70c01d8f93c6a4c01be1cdd94ea3214ce",
+    "paper-engine.cjs": "978619aaf570a32fce9933be09b21ef747bfe5a88b2097ec8010a6a83ece4de0",
+    "strategy-v2.cjs": "96bc4ea5f7fcd85724f12044b9e46b34aad63fa900c2a88036a6c1140d6ebb6c"
+  },
+  "config": {
+    "schema": 1,
+    "enabled": true,
+    "autoRecoverDataGaps": true,
+    "mode": "paper-only",
+    "futureBroker": "БКС",
+    "experimentId": "experiment-2-20261107",
+    "model": "balanced",
+    "tickers": [
+      "SBERP",
+      "MOEX",
+      "T",
+      "DOMRF",
+      "LKOH",
+      "TATN",
+      "ROSN",
+      "GAZP",
+      "NVTK",
+      "BANEP",
+      "TRNFP",
+      "MTSS",
+      "MDMG",
+      "X5",
+      "YDEX",
+      "AFLT",
+      "IRAO",
+      "CHMF"
+    ],
+    "starts": [
+      50000,
+      100000,
+      500000
+    ],
+    "strategy": "V2: сбалансированная корзина, равный бюджет 9 отраслей, резерв 30%; параллельная проверка тренда и откатов",
+    "positionWeight": 0.08,
+    "maxPositions": 8,
+    "cashReserve": 0.3,
+    "sectorLimit": 0.2,
+    "riskPerTrade": 0.005,
+    "commission": 0.0005,
+    "slippage": 0.001,
+    "maxDrawdown": 0.1,
+    "maxDailyPriceJump": 0.35,
+    "dividendPaymentLagDays": 30,
+    "taxRate": 0,
+    "taxNote": "Исследовательская модель до налогов. Это не расчёт НДФЛ и не тариф БКС."
+  },
+  "results": [
+    {
+      "phase": "archive",
+      "model": "sma",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.627320000000003,
+          "maxDrawdownPct": -7.06120082129692,
+          "trades": 118,
+          "fees": 183.75,
+          "averageCashPct": 68.28252261416235,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -5.221490000000006,
+          "maxDrawdownPct": -6.702781509962541,
+          "trades": 120,
+          "fees": 396.87999999999994,
+          "averageCashPct": 66.30097079345049,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -5.319357999999996,
+          "maxDrawdownPct": -6.863412581417194,
+          "trades": 120,
+          "fees": 2080.38,
+          "averageCashPct": 64.910914548475,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "sma",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -6.716699999999998,
+          "maxDrawdownPct": -8.018129792654316,
+          "trades": 116,
+          "fees": 365.2399999999999,
+          "averageCashPct": 68.40098702589876,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -6.390720000000005,
+          "maxDrawdownPct": -7.739597288685285,
+          "trades": 120,
+          "fees": 790.0199999999995,
+          "averageCashPct": 66.19028279495795,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -6.428193999999998,
+          "maxDrawdownPct": -7.9431755995456825,
+          "trades": 118,
+          "fees": 4129.969999999998,
+          "averageCashPct": 64.61045329807739,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "trend",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -4.687960000000002,
+          "maxDrawdownPct": -6.0044615120620755,
+          "trades": 71,
+          "fees": 94.60999999999999,
+          "averageCashPct": 72.47256928313665,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -4.307429999999989,
+          "maxDrawdownPct": -5.670398413325839,
+          "trades": 71,
+          "fees": 211.12999999999994,
+          "averageCashPct": 70.4656160506957,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -4.359577999999997,
+          "maxDrawdownPct": -5.785861349356047,
+          "trades": 75,
+          "fees": 1108.03,
+          "averageCashPct": 69.2230136171457,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "trend",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.208880000000004,
+          "maxDrawdownPct": -6.438188639466058,
+          "trades": 67,
+          "fees": 186.38999999999996,
+          "averageCashPct": 72.4781795684532,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -4.8936399999999995,
+          "maxDrawdownPct": -6.167389537248713,
+          "trades": 69,
+          "fees": 418.07,
+          "averageCashPct": 70.44409353693142,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -4.945033999999993,
+          "maxDrawdownPct": -6.3854197605218825,
+          "trades": 71,
+          "fees": 2227.7999999999997,
+          "averageCashPct": 68.95100992694483,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "dip",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -2.910580000000007,
+          "maxDrawdownPct": -3.2921504910226163,
+          "trades": 48,
+          "fees": 71.60000000000002,
+          "averageCashPct": 84.16297974856585,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -3.3958299999999997,
+          "maxDrawdownPct": -3.8241683016350003,
+          "trades": 54,
+          "fees": 170.92000000000002,
+          "averageCashPct": 81.13098173094195,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -3.5030420000000007,
+          "maxDrawdownPct": -3.9414742444241146,
+          "trades": 54,
+          "fees": 881.3700000000002,
+          "averageCashPct": 80.24112313760156,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "dip",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -3.324360000000004,
+          "maxDrawdownPct": -3.615748868022206,
+          "trades": 48,
+          "fees": 142.14,
+          "averageCashPct": 84.15313995848655,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -3.851429999999989,
+          "maxDrawdownPct": -4.187883827152572,
+          "trades": 54,
+          "fees": 336.9400000000001,
+          "averageCashPct": 81.14106055442747,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -4.011283999999993,
+          "maxDrawdownPct": -4.356087954437216,
+          "trades": 54,
+          "fees": 1756.1500000000003,
+          "averageCashPct": 80.27205091118353,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "hold",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.5562000000000005,
+          "maxDrawdownPct": -8.237911272502318,
+          "trades": 10,
+          "fees": 12.53,
+          "averageCashPct": 52.821743182558144,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -6.403639999999999,
+          "maxDrawdownPct": -9.52401588078018,
+          "trades": 16,
+          "fees": 30.470000000000002,
+          "averageCashPct": 42.569365998792115,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -6.772052000000006,
+          "maxDrawdownPct": -10.166802565634924,
+          "trades": 17,
+          "fees": 166.22,
+          "averageCashPct": 36.468188693857456,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "hold",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.6313999999999975,
+          "maxDrawdownPct": -8.244057156066054,
+          "trades": 10,
+          "fees": 25.09,
+          "averageCashPct": 52.78489321560182,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -6.494940000000005,
+          "maxDrawdownPct": -9.535520356726067,
+          "trades": 16,
+          "fees": 60.940000000000005,
+          "averageCashPct": 42.5150236455235,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -6.849733999999996,
+          "maxDrawdownPct": -10.151211801125203,
+          "trades": 17,
+          "fees": 331.59999999999997,
+          "averageCashPct": 36.63897886490839,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "balanced",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.5562000000000005,
+          "maxDrawdownPct": -8.237911272502318,
+          "trades": 10,
+          "fees": 12.53,
+          "averageCashPct": 52.821743182558144,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -6.403639999999999,
+          "maxDrawdownPct": -9.52401588078018,
+          "trades": 16,
+          "fees": 30.470000000000002,
+          "averageCashPct": 42.569365998792115,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -8.071795999999997,
+          "maxDrawdownPct": -10.166802565634924,
+          "trades": 34,
+          "fees": 310.69000000000005,
+          "averageCashPct": 41.95571007887565,
+          "riskOff": true
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "balanced",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -5.6313999999999975,
+          "maxDrawdownPct": -8.244057156066054,
+          "trades": 10,
+          "fees": 25.09,
+          "averageCashPct": 52.78489321560182,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -6.494940000000005,
+          "maxDrawdownPct": -9.535520356726067,
+          "trades": 16,
+          "fees": 60.940000000000005,
+          "averageCashPct": 42.5150236455235,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -8.232686000000001,
+          "maxDrawdownPct": -10.151211801125203,
+          "trades": 34,
+          "fees": 619.2,
+          "averageCashPct": 42.111059088625645,
+          "riskOff": true
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "selective",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -0.7484999999999964,
+          "maxDrawdownPct": -1.485154607903938,
+          "trades": 6,
+          "fees": 10.790000000000001,
+          "averageCashPct": 90.47904439665415,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -1.169600000000004,
+          "maxDrawdownPct": -1.9279713828903922,
+          "trades": 8,
+          "fees": 28.86,
+          "averageCashPct": 88.7903424765851,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -1.242726000000005,
+          "maxDrawdownPct": -2.006187950175231,
+          "trades": 8,
+          "fees": 151.64,
+          "averageCashPct": 88.4614494313171,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "selective",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -0.8133399999999957,
+          "maxDrawdownPct": -1.5171770391366857,
+          "trades": 6,
+          "fees": 21.6,
+          "averageCashPct": 90.4750390001547,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -1.2561099999999992,
+          "maxDrawdownPct": -1.970801673320488,
+          "trades": 8,
+          "fees": 57.67999999999999,
+          "averageCashPct": 88.78407043284251,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -1.3337080000000001,
+          "maxDrawdownPct": -2.0512667072797974,
+          "trades": 8,
+          "fees": 303.28000000000003,
+          "averageCashPct": 88.45466947334998,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "v4",
+      "cost": 1,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -2.7840599999999993,
+          "maxDrawdownPct": -4.329441785177146,
+          "trades": 36,
+          "fees": 52.61,
+          "averageCashPct": 75.61074058271615,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -3.188869999999999,
+          "maxDrawdownPct": -4.787187238791912,
+          "trades": 42,
+          "fees": 129.26,
+          "averageCashPct": 72.52814804950349,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -3.3541780000000077,
+          "maxDrawdownPct": -5.0491549882366815,
+          "trades": 42,
+          "fees": 698.4399999999998,
+          "averageCashPct": 70.72321269709205,
+          "riskOff": false
+        }
+      ]
+    },
+    {
+      "phase": "archive",
+      "model": "v4",
+      "cost": 2,
+      "from": "2026-11-08",
+      "to": "2026-12-25",
+      "complete": true,
+      "failures": [],
+      "portfolios": [
+        {
+          "start": 50000,
+          "sessions": 46,
+          "returnPct": -3.101300000000007,
+          "maxDrawdownPct": -4.534892256399859,
+          "trades": 36,
+          "fees": 104.67999999999999,
+          "averageCashPct": 75.58816269419823,
+          "riskOff": false
+        },
+        {
+          "start": 100000,
+          "sessions": 46,
+          "returnPct": -3.5773900000000025,
+          "maxDrawdownPct": -5.048734208680184,
+          "trades": 40,
+          "fees": 257.95,
+          "averageCashPct": 72.48750732470852,
+          "riskOff": false
+        },
+        {
+          "start": 500000,
+          "sessions": 46,
+          "returnPct": -3.7506099999999987,
+          "maxDrawdownPct": -5.302102831284938,
+          "trades": 42,
+          "fees": 1377.7500000000002,
+          "averageCashPct": 70.7959362854266,
+          "riskOff": false
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Current universe and lot sizes; survivorship bias.",
+    "Historical dividend knowledge; source completeness not independently audited.",
+    "No complete 2008/2022 crisis certification.",
+    "Validation dates have already been inspected; this is not unseen out-of-sample evidence.",
+    "Incomplete runs must not be ranked as full-period returns.",
+    "No claim that the most profitable backtest is the best future strategy."
+  ]
+}

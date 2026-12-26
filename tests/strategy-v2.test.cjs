@@ -37,7 +37,7 @@ test('one-time migration archives exact old book and cannot reset on retry',()=>
   for(const [f,data] of Object.entries({'paper-state.json':old,'latest.json':snapshot,'dividends.json':dividends}))fs.writeFileSync(path.join(dir,'data',f),JSON.stringify(data));
   const script=path.resolve('scripts/paper.cjs');cp.execFileSync(process.execPath,[script],{cwd:dir,env:{...process.env,PAPER_COMMAND:'run'}});
   const result=JSON.parse(fs.readFileSync(path.join(dir,'data/paper-state.json'))),archive=JSON.parse(fs.readFileSync(path.join(dir,'data/archive/experiment-1.json')));
-  assert.deepEqual(archive.state,old);assert.equal(result.experimentId,base.experimentId);assert.ok(result.portfolios.every(p=>p.cash===p.start&&!p.ledger.some(e=>e.type==='BUY')));assert.deepEqual(result.comparison.map(x=>x.model).sort(),['baseline','dip','hold','reentry','selective','sma','trend']);
+  assert.deepEqual(archive.state,old);assert.equal(result.experimentId,base.experimentId);assert.ok(result.portfolios.every(p=>p.cash===p.start&&!p.ledger.some(e=>e.type==='BUY')));assert.deepEqual(result.comparison.map(x=>x.model).sort(),['baseline','control4','dip','hold','reentry','selective','sma','trend','v4']);
   cp.execFileSync(process.execPath,[script],{cwd:dir,env:{...process.env,PAPER_COMMAND:'run'}});
   const repeat=JSON.parse(fs.readFileSync(path.join(dir,'data/paper-state.json')));assert.deepEqual(repeat.portfolios,result.portfolios);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'data/archive/experiment-1.json'))),archive);
  }finally{assert.equal(path.dirname(path.resolve(dir)),testRoot);fs.rmSync(dir,{recursive:true,force:true})}
